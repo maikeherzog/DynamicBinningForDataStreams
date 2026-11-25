@@ -356,7 +356,8 @@ def process_window(dataStream, windowSize, currentPlace, threshold, max_clusters
 #print("process_window:", process_window(data3, windowSize, currentPlace, threshold, maxClusters))
 
 if __name__ == "__main__":
-    data = load_london(max_users=None, end_date="2012-01-31") 
+    #data = load_london(max_users=None, end_date="2012-01-31")
+    data = load_london(max_users=None, end_date=None) 
 
     wholeDomain = (0, 17)
     thresholds = [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
