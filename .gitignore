@@ -1,0 +1,5 @@
+# Large data files
+*.hdf5
+
+# Python cache
+__pycache__/
