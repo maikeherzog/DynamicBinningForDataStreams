@@ -115,7 +115,7 @@ def k_means_plus_plus(values, num_of_clusters):
     while len(clusters) < num_of_clusters:
         distances = distancePoints(values, clusters)
         if sum(distances) == 0:
-            brak
+            break
         selection_probabilitys = selection_probability(distances)
         nextCluster = rouletteWheel(values, selection_probabilitys)
         clusters.append(nextCluster)
