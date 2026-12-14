@@ -16,7 +16,7 @@ from wpuq_aggregate import (
     remove_abnormal_days,
 )
 
-def load_wpuq(max_users=None, start_date=None, end_date=None, drop_zeros=True, resolution="1D", min_completeness=MIN_COMPLETENESS):
+def load_wpuq(max_users=None, start_date=None, end_date=None, drop_zeros=True, resolution="1D", min_completeness=MIN_COMPLETENESS, return_dates=False):
     # Load all households and clean them
     houses = list_households(DATA_FILES[-1])
     loads = load_all_households(DATA_FILES, houses)
@@ -58,7 +58,13 @@ def load_wpuq(max_users=None, start_date=None, end_date=None, drop_zeros=True, r
     long["time"] = (long["timestamp"] - long["timestamp"].min()) // step + 1
     long = long.sort_values(["time", "user"])
 
-    return [(int(t), int(u), float(v)) for t, u, v in long[["time", "user", "value"]].itertuples(index=False)]
+    data = [(int(t), int(u), float(v)) for t, u, v in long[["time", "user", "value"]].itertuples(index=False)]
+
+    if return_dates:
+        # Lookup table: time step -> real timestamp (e.g. 1 -> 2019-01-01 00:00 UTC)
+        dates = long.drop_duplicates("time").set_index("time")["timestamp"]
+        return data, dates
+    return data
 
 if __name__ == "__main__":
     data = load_wpuq()
