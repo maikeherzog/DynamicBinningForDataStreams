@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import random
 
 import clusterCreation as cc
 from load_wpuq import load_wpuq
@@ -8,6 +9,17 @@ cc.wholeDomain = (0, 35)
 THRESHOLD = 0.25
 MAX_CLUSTERS = 8
 WINDOW_SIZE = 1
+
+SEED = 42 # for same results in every run
+
+
+def run_buckets(data: list, epsilon):
+    #Run the bucket algorithm with a given epsilon
+    cc.EPSILON = epsilon
+    np.random.seed(SEED)             
+    histograms, recalculations = cc.process_window(data, WINDOW_SIZE, 0, THRESHOLD, MAX_CLUSTERS, print_histograms=False)
+    print(f"epsilon={epsilon}: {len(histograms)} histograms, {len(recalculations)} recalculations")
+    return histograms
 
 def estimate_total(histogram: dict) -> float:
     # Berechnet die geschätzte Gesamtenergie pro Tag aus dem Histogramm: Summe aus (Anzahl der Zähler in jedem Bucket * Mittelpunkt des Buckets) 
