@@ -1,5 +1,29 @@
 # Dynamic Binning For Data Streams
 
+## Datasets
+We use two smart meter datasets as data streams. The raw data is **not** part of this
+repository; download it from the sources below.
+
+| Dataset | Source | Files used | Where to put them | Loaded by |
+|---|---|---|---|---|
+| WPuQ (38 households, Lower Saxony, Germany) | Zenodo [^wpuq] | `2019_data_15min.hdf5`, `2020_data_15min.hdf5` | `data/` | `load_wpuq.py` → `load_wpuq()` |
+| London Smart Grid Household Energy Usage | Kaggle [^london] | `energy_consumption_dataset_london.csv` | downloaded automatically | `load_london.py` → `load_london()` |
+
+
+**WPuQ:** We use the files with 15-minute resolution of the years 2019 and 2020.
+Download them manually from Zenodo and place them in the `data/` folder.
+`load_wpuq()` returns the data as `(time, household_id, energy_kWh)` tuples
+(daily energy per household by default).
+
+**London:** The dataset is downloaded automatically via `kagglehub` when calling
+`load_london()`. It returns `(time, user_id, energy_kWh)` tuples, one per day and household.
+
+[^wpuq]: M. Schlemminger, T. Ohrdes, E. Schneider, and M. Knoop, "WPuQ". Zenodo, Nov. 05, 2021.
+    doi: [10.5281/zenodo.5642902](https://doi.org/10.5281/zenodo.5642902).
+
+[^london]: "London Smart Grid Household Energy Usage Dataset", Kaggle (user: zoya77).
+    [kaggle.com/datasets/zoya77/london-smartgrid-household-energy-usage-dataset](https://www.kaggle.com/datasets/zoya77/london-smartgrid-household-energy-usage-dataset).
+
 ## Implementation of part 3 of the Algorithm of "Differential privacy histogram publishing method based on dynamic sliding window"
 **Input:** Tuple of (time, personId, energyConsumption)
 **Output:** histogram
