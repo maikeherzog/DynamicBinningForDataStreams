@@ -88,6 +88,12 @@ windowSize = 1
 maxClusters = 8 
 currentPlace = 0
 
+rng = np.random.default_rng() 
+
+def set_seed(seed):
+    global rng
+    rng = np.random.default_rng(seed)
+
 def preproces_stream(data):
     # Extract the third element from each tuple in the stream
     processed_data = [item[2] for item in data]
@@ -110,7 +116,7 @@ def find_clusters(data, max_clusters):
 
 def k_means_plus_plus(values, num_of_clusters):
     clusters = []
-    c1 = np.random.choice(values) #values has to be a list
+    c1 = rng.choice(values) #values has to be a list
     clusters.append(c1)
     while len(clusters) < num_of_clusters:
         distances = distancePoints(values, clusters)
@@ -136,7 +142,7 @@ def selection_probability(listDistances):
     return [d/sumOfDistances for d in listDistances]
 
 def rouletteWheel(values, probability):
-    return random.choices(values, weights=probability, k=1)[0]
+    return rng.choice(values, p=probability)
 
 def k_means(dataPoints, currentClusterCenters, max_iter=100):
     newCenters = []
@@ -191,11 +197,11 @@ def calc_optimal_k(different_k):
     return best_k
 
 def add_gap(histogram, low, high, closed="neither"):
-    flip = random.randint(0,1)
+    flip = rng.integers(0,2)
     if flip < 0.5 and high - low > 1:
         histogram[pd.Interval(low, high, closed="neither")] = 0
     else: 
-        p = random.uniform(low, high)
+        p = rng.uniform(low, high)
         left_closed = "left" if closed in ("left", "both") else "neither"
         right_closed = "right" if closed in ("right", "both") else "neither"
         histogram[pd.Interval(low, p, closed=left_closed)] = 0
@@ -238,7 +244,7 @@ def add_noise(histogram):
 
     noisy_histogram = {}
     for bucket, count in histogram.items():
-        noisy_count = count + np.random.laplace(0, scale)
+        noisy_count = count + rng.laplace(0, scale)
         noisy_histogram[bucket] = max(0, noisy_count)  # Ensure counts are non-negative
     return noisy_histogram
 
