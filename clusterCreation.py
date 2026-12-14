@@ -251,7 +251,6 @@ def compare_distributions(dist1, dist2):
 
 def check_for_recalculation(dist1, dist2, threshold): # True: we dont need to recalculate, False: we need to recalculate
     difference = compare_distributions(dist1, dist2)
-    print("difference:", difference)
     return difference <= threshold
 
 def get_window(dataStream, windowSize, currentPlace):
@@ -274,40 +273,54 @@ def build_histogram_with_old_interval(data, bins):
 def output_histogram(histogram):
     print("Histogram:", histogram)
 
-def process_window(dataStream, windowSize, currentPlace, threshold, max_clusters): # windowsize should not be smaller than 4
+def process_window(dataStream, windowSize, currentPlace, threshold, max_clusters, print_histograms=True): # windowsize should not be smaller than 4
+    histograms = [] #hier wollen wir die Histogramme speichern
+    recalculations = [] #hier wollen wir speichern, ob eine Rekalkulation nötig war
+
+    # erstes Fenster
     currentPlace = min(tup[0] for tup in dataStream)
     #data = dataStream[currentPlace:currentPlace + windowSize]
     data = [tup for tup in dataStream if currentPlace <= tup[0] < currentPlace + windowSize]
     preprocessed_data = preproces_stream(data)
     noisy_histogram = find_clusters(preprocessed_data, max_clusters) # here we have the noisy histogram
     current_bins = noisy_histogram.keys()
+    histograms.append((currentPlace, noisy_histogram))
+    recalculations.append(currentPlace)
+    if print_histograms:
+        print("------------------------------------------------------")
+        print("first Histogram:")
+        output_histogram(noisy_histogram)
     currentPlace += 1
     max_time = max([tuple[0] for tuple in dataStream])
-    print("------------------------------------------------------")
-    print("first Histogram:")
-    output_histogram(noisy_histogram)
+    
+    # alle weiteren Fenster
     while currentPlace - 1 + windowSize <= max_time: #TODO: hier wäre eine andere Abbruchbedingung sinnvoll, da wir ja eigentlich die letzte Zeit nicht kennen
-        print("currentPlace:", currentPlace)
         next_data = get_window(dataStream, windowSize, currentPlace)
         preprocessed_data = preproces_stream(next_data)
         next_histogram, outside = build_histogram_with_old_interval(preprocessed_data, current_bins)
-        print("Outside", outside)
         next_noisy_histogram = add_noise(next_histogram)
         #next_noisy_histogram = find_clusters(preprocessed_data, max_clusters) # here we have the noisy histogram
+        
         check = check_for_recalculation(calc_distribution(noisy_histogram), calc_distribution(next_noisy_histogram), threshold)
         if not check:
             noisy_histogram = find_clusters(preprocessed_data, max_clusters)
             current_bins = noisy_histogram.keys()
-            print("------------------------------------------------------")
-            print("Recalculation needed. New histogram:")
-            output_histogram(noisy_histogram)
+            histograms.append((currentPlace, noisy_histogram))
+            recalculations.append(currentPlace)
         if check:
-            print("------------------------------------------------------")
-            print("No recalculation needed. Histogram remains the same.")
-            output_histogram(next_noisy_histogram)
+            histograms.append((currentPlace, next_noisy_histogram))
+
+        if print_histograms:
+            print("currentPlace:", currentPlace, "outside:", outside)
+            output_histogram(histograms[-1][1])
         currentPlace += 1
-        data = next_data
-    return True
+    return histograms, recalculations
+
+
+
+if __name__ == "__main__":
+    histograms, recalculations = process_window(data3, windowSize, currentPlace, threshold, maxClusters)
+    print("Recalculations at:", recalculations)
 
 
 #data = preproces_stream(data)
@@ -327,4 +340,4 @@ def process_window(dataStream, windowSize, currentPlace, threshold, max_clusters
 #print("check_for_recalculation:", check_for_recalculation(hist, hist, threshold))
 
 #print("find_clusters:", find_clusters(data))
-print("process_window:", process_window(data3, windowSize, currentPlace, threshold, maxClusters))
+#print("process_window:", process_window(data3, windowSize, currentPlace, threshold, maxClusters))
