@@ -307,7 +307,7 @@ def process_window(dataStream, windowSize, currentPlace, threshold, max_clusters
         if check:
             print("------------------------------------------------------")
             print("No recalculation needed. Histogram remains the same.")
-            output_histogram(next_noisy_histogram)
+            output_histogram(noisy_histogram) # das hier entfernen, falls wir nichts ausgeben wollen
         currentPlace += 1
         data = next_data
     return True
