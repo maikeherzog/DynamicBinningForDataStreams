@@ -88,6 +88,8 @@ windowSize = 1
 maxClusters = 8 
 currentPlace = 0
 
+EPSILON = 1.0
+
 def preproces_stream(data):
     # Extract the third element from each tuple in the stream
     processed_data = [item[2] for item in data]
@@ -232,15 +234,18 @@ def get_best_clustering(data,optimal_k):
     return filled_histogram
 
 def add_noise(histogram):
-    epsilon = 1.0
+    if EPSILON is None:
+        return dict(histogram)  # No noise added if EPSILON is not set
+
     sensitivity = 1
-    scale = sensitivity / epsilon
+    scale = sensitivity / EPSILON
 
     noisy_histogram = {}
     for bucket, count in histogram.items():
         noisy_count = count + np.random.laplace(0, scale)
         noisy_histogram[bucket] = max(0, noisy_count)  # Ensure counts are non-negative
     return noisy_histogram
+
 
 def calc_distribution(histogram):
     total_count = sum(histogram.values())
