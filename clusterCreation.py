@@ -236,7 +236,10 @@ def add_noise(histogram):
     sensitivity = 1
     scale = sensitivity / epsilon
 
-    noisy_histogram = {key: value + np.random.laplace(0, scale) for key, value in histogram.items()}
+    noisy_histogram = {}
+    for bucket, count in histogram.items():
+        noisy_count = count + np.random.laplace(0, scale)
+        noisy_histogram[bucket] = max(0, noisy_count)  # Ensure counts are non-negative
     return noisy_histogram
 
 def calc_distribution(histogram):
