@@ -49,33 +49,29 @@ if __name__ == "__main__":
     data, dates = load_wpuq(return_dates=True)
     print("Tuples:", len(data))
 
-    # Step 2: run the bucket algorithm
-    histograms, recalculations = cc.process_window(
-        data, WINDOW_SIZE, 0, THRESHOLD, MAX_CLUSTERS, print_histograms=False
-    )
-    print("Histograms:", len(histograms))
-    print("Recalculations:", len(recalculations))
-    print("\nFirst histogram (time step 1):")
-    for bucket, count in histograms[0][1].items():
-        print(f"  {bucket}: {count:.2f}")
+    # Step 2 + 3: run the algorithm for several epsilons and estimate the total
+    true_total = true_total_series(data, dates)
+    variants = {}
+    for epsilon in [None, 10, 5, 1]:
+        name = "no noise" if epsilon is None else f"eps={epsilon}"
+        histograms = run_buckets(data, epsilon)
+        variants[name] = bucket_total_series(histograms, dates)
 
-    # Step 3: total energy per day – estimated from histograms vs. true
-    bucket_total = bucket_total_series(histograms, dates)      # <- here
-    true_total = true_total_series(data, dates)                # <- here
+    print("\nTrue total per day: mean", round(true_total["load"].mean(), 1), "kWh")
+    for name, estimate in variants.items():
+        difference = estimate["load"] - true_total["load"]
+        print(f"\n{name}:")
+        print("  Mean per day:            ", round(estimate["load"].mean(), 1), "kWh")
+        print("  Mean difference (bias):  ", round(difference.mean(), 1), "kWh")
+        print("  Mean absolute difference:", round(difference.abs().mean(), 1), "kWh",
+              f"({difference.abs().mean() / true_total['load'].mean():.0%} of the true total)")
 
-    difference = bucket_total["load"] - true_total["load"]
-    print("\nTrue total per day:       mean", round(true_total["load"].mean(), 1), "kWh")
-    print("Estimated from buckets:   mean", round(bucket_total["load"].mean(), 1), "kWh")
-    print("Mean difference (bias):  ", round(difference.mean(), 1), "kWh")
-    print("Mean absolute difference:", round(difference.abs().mean(), 1), "kWh",
-          f"({difference.abs().mean() / true_total['load'].mean():.0%} of the true total)")
-
-    # Plot both curves
+    # Plot: true total and both estimates
     import plotly.graph_objects as go
     fig = go.Figure()
     fig.add_scatter(x=true_total.index, y=true_total["load"], name="True total", line=dict(color="black"))
-    fig.add_scatter(x=bucket_total.index, y=bucket_total["load"], name="Estimated from buckets",
-                    line=dict(color="orange"))
+    for name, estimate in variants.items():
+        fig.add_scatter(x=estimate.index, y=estimate["load"], name=name)
     fig.update_layout(title="Total energy per day: true vs. estimated from histograms",
                       xaxis_title="Date", yaxis_title="kWh per day")
     fig.show()
