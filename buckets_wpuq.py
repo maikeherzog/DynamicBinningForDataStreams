@@ -52,7 +52,7 @@ if __name__ == "__main__":
     # Step 2 + 3: run the algorithm for several epsilons and estimate the total
     true_total = true_total_series(data, dates)
     variants = {}
-    for epsilon in [None, 10, 5, 1]:
+    for epsilon in [None, 10, 5, 2, 1]:
         name = "no noise" if epsilon is None else f"eps={epsilon}"
         histograms = run_buckets(data, epsilon)
         variants[name] = bucket_total_series(histograms, dates)
