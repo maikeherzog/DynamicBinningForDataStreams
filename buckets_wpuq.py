@@ -60,8 +60,8 @@ if __name__ == "__main__":
         print(f"  {bucket}: {count:.2f}")
 
     # Step 3: total energy per day – estimated from histograms vs. true
-    bucket_total = bucket_total_series(histograms, dates)      # <- here
-    true_total = true_total_series(data, dates)                # <- here
+    bucket_total = bucket_total_series(histograms, dates)      
+    true_total = true_total_series(data, dates)                
 
     difference = bucket_total["load"] - true_total["load"]
     print("\nTrue total per day:       mean", round(true_total["load"].mean(), 1), "kWh")
